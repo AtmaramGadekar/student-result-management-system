@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Portal</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; padding: 40px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        h2 { border-bottom: 2px solid #28a745; padding-bottom: 10px; color: #333; }
+        .nav-link { color: #0056b3; text-decoration: none; font-weight: bold; margin-bottom: 20px; display: inline-block; }
+        input, button { padding: 10px; font-size: 16px; margin-top: 5px; margin-bottom: 15px; width: 100%; box-sizing: border-box;}
+        button { background-color: #28a745; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #218838; }
+        
+        /* Login Screen Styles */
+        #loginScreen { text-align: center; max-width: 400px; }
+        #adminContent { display: none; } /* Hidden by default */
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="nav-link">← Back to Home</a>
+
+    <!-- SECURITY GATE -->
+    <div class="container" id="loginScreen">
+        <h2>Admin Authentication Required</h2>
+        <p>Please enter the Provider ID to access the dashboard.</p>
+        <input type="password" id="adminPin" placeholder="Enter Unique ID">
+        <button onclick="checkAccess()">Login</button>
+    </div>
+
+    <!-- HIDDEN ADMIN DASHBOARD -->
+    <div id="adminContent">
+        
+        <div class="container">
+            <h2>1. Add New Student</h2>
+            <form id="addStudentForm">
+                <input type="text" id="name" required placeholder="Full Name">
+                <input type="text" id="rollNumber" required placeholder="Roll Number">
+                <input type="email" id="email" required placeholder="Email Address">
+                <button type="submit">Save Student</button>
+            </form>
+        </div>
+
+        <div class="container">
+            <h2>2. Create a New Course</h2>
+            <form id="addCourseForm">
+                <input type="text" id="courseCode" required placeholder="Course Code (e.g., CS101)">
+                <input type="text" id="courseName" required placeholder="Course Name">
+                <input type="number" id="credits" required placeholder="Credits (1-5)">
+                <button type="submit">Save Course</button>
+            </form>
+        </div>
+
+        <div class="container">
+            <h2>3. Assign Marks</h2>
+            <form id="addResultForm">
+                <input type="number" id="studentId" required placeholder="Student ID">
+                <input type="number" id="courseId" required placeholder="Course ID">
+                <input type="number" step="0.1" id="marksObtained" required placeholder="Marks (0-100)">
+                <button type="submit">Submit Grade</button>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Security Gate Logic ---
+        function checkAccess() {
+            const pin = document.getElementById('adminPin').value;
+            if (pin === "2405219") {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminContent').style.display = 'block';
+            } else {
+                alert("Access Denied: Invalid Provider ID");
+            }
+        }
+
+        // --- Add Student Logic ---
+        document.getElementById('addStudentForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const newStudent = {
+                name: document.getElementById('name').value,
+                rollNumber: document.getElementById('rollNumber').value,
+                email: document.getElementById('email').value
+            };
+            fetch('/api/students', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newStudent)
+            }).then(res => {
+                if(!res.ok) throw new Error("Duplicate or invalid data");
+                alert('Student added successfully!');
+                document.getElementById('addStudentForm').reset();
+            }).catch(err => alert(err.message));
+        });
+
+        // --- Add Course Logic ---
+        document.getElementById('addCourseForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const newCourse = {
+                courseCode: document.getElementById('courseCode').value,
+                courseName: document.getElementById('courseName').value,
+                credits: document.getElementById('credits').value
+            };
+            fetch('/api/courses', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newCourse)
+            }).then(res => res.json()).then(data => {
+                alert(`Course added! ID is ${data.id}`);
+                document.getElementById('addCourseForm').reset();
+            });
+        });
+
+        // --- Add Result Logic ---
+        document.getElementById('addResultForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const newResult = {
+                student: { id: parseInt(document.getElementById('studentId').value) },
+                course: { id: parseInt(document.getElementById('courseId').value) },
+                marksObtained: parseFloat(document.getElementById('marksObtained').value)
+            };
+            fetch('/api/results', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newResult)
+            }).then(res => res.json()).then(data => {
+                alert(`Result saved! Grade: ${data.grade}`);
+                document.getElementById('addResultForm').reset();
+            });
+        });
+    </script>
+</body>
+</html>
