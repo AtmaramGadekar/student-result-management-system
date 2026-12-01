@@ -2,57 +2,246 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Student Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | University Results</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; padding: 40px; }
-        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-        h2 { border-bottom: 2px solid #0056b3; padding-bottom: 10px; color: #333; }
-        .nav-link { color: #0056b3; text-decoration: none; font-weight: bold; margin-bottom: 20px; display: inline-block; }
-        input, button { padding: 10px; font-size: 16px; margin-top: 10px; }
-        button { background-color: #0056b3; color: white; border: none; cursor: pointer; border-radius: 4px; }
-        button:hover { background-color: #004494; }
-        
-        /* New Profile Card Styles */
-        #studentProfile { display: none; background-color: #e9ecef; padding: 15px 20px; border-radius: 5px; margin-top: 20px; border-left: 4px solid #0056b3; }
-        #studentProfile h3 { margin: 0 0 5px 0; color: #333; }
-        #studentProfile p { margin: 0; color: #555; font-size: 16px; }
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --focus-ring: rgba(37, 99, 235, 0.2);
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; display: none; }
-        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
-        th { background-color: #0056b3; color: white; }
-        .grade-A { color: green; font-weight: bold; } .grade-F { color: red; font-weight: bold; }
+        body { 
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.5;
+        }
+
+        .wrapper {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .nav-link { 
+            color: var(--text-muted); 
+            text-decoration: none; 
+            font-weight: 500; 
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 24px;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            padding: 32px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .header-section {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h2 { 
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            color: var(--text-main);
+        }
+        
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .search-container {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .search-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        input { 
+            flex-grow: 1;
+            padding: 10px 14px; 
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px; 
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+            background-color: var(--card-bg);
+        }
+
+        button { 
+            background-color: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 10px 24px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 6px; 
+            cursor: pointer; 
+            transition: background-color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        button:hover { 
+            background-color: var(--primary-hover); 
+        }
+
+        /* Profile Card Styles */
+        #studentProfile { 
+            display: none; 
+            background-color: #f0fdf4; 
+            padding: 20px 24px; 
+            border-radius: 8px; 
+            margin-bottom: 24px; 
+            border: 1px solid #bbf7d0;
+        }
+        
+        #studentProfile h3 { 
+            margin: 0 0 4px 0; 
+            color: #166534; 
+            font-size: 1.1rem;
+        }
+        
+        #studentProfile p { 
+            margin: 0; 
+            color: #15803d; 
+            font-size: 0.95rem; 
+            font-weight: 500;
+        }
+
+        /* Table Styles */
+        table { 
+            width: 100%; 
+            border-collapse: separate; 
+            border-spacing: 0;
+            margin-top: 10px; 
+            display: none; 
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        th, td { 
+            padding: 14px 16px; 
+            text-align: left; 
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th { 
+            background-color: #f8fafc; 
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .grade-A { color: var(--success); font-weight: 600; } 
+        .grade-F { color: var(--danger); font-weight: 600; }
+
+        /* GPA Display Styles */
+        #gpaDisplay {
+            display: none;
+            text-align: right;
+            color: var(--primary);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 2px dashed var(--border-color);
+        }
     </style>
 </head>
-<body>
+<body>9
 
-    <div class="container">
-        <a href="index.html" class="nav-link">← Back to Home</a>
-        <h2>View Your Report Card</h2>
+    <div class="wrapper">
+        <a href="index.html" class="nav-link">← Back to Portal Home</a>
         
-        <form id="searchResultForm">
-            <label>Enter your Student ID:</label><br>
-            <input type="number" id="searchStudentId" required placeholder="e.g., 1">
-            <button type="submit">Search</button>
-        </form>
+        <div class="card">
+            <div class="header-section">
+                <h2>Student Academic Portal</h2>
+                <p class="subtitle">Access your official report card and semester grades securely.</p>
+            </div>
+            
+            <form id="searchResultForm" class="search-container">
+                <label for="searchStudentId">Enter your University Student ID:</label>
+                <div class="search-group">
+                    <input type="number" id="searchStudentId" required placeholder="e.g., 1">
+                    <button type="submit">Retrieve Results</button>
+                </div>
+            </form>
 
-        <!-- New Profile Card -->
-        <div id="studentProfile">
-            <h3 id="displayName">Name: </h3>
-            <p id="displayRoll">Roll Number: </p>
+            <!-- Profile Card -->
+            <div id="studentProfile">
+                <h3 id="displayName">Name: </h3>
+                <p id="displayRoll">Roll Number: </p>
+            </div>
+
+            <!-- Results Table -->
+            <table id="resultTable">
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Marks</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            
+            <!-- GPA Result -->
+            <div id="gpaDisplay"></div>
         </div>
-
-        <table id="resultTable">
-            <thead>
-                <tr>
-                    <th>Course Code</th>
-                    <th>Course Name</th>
-                    <th>Marks</th>
-                    <th>Grade</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-        <h3 id="gpaDisplay" style="display: none; text-align: right; color: #0056b3;"></h3>
     </div>
 
     <script>
@@ -69,7 +258,7 @@
                 tbody.innerHTML = ''; 
                 
                 if(data.length === 0) {
-                    alert('No results found for this ID.');
+                    alert('No academic records found for this Student ID.');
                     table.style.display = 'none';
                     profile.style.display = 'none';
                     document.getElementById('gpaDisplay').style.display = 'none';
@@ -78,14 +267,14 @@
 
                 // Extract student details from the very first result in the array
                 const studentData = data[0].student;
-                document.getElementById('displayName').innerText = `Name: ${studentData.name}`;
+                document.getElementById('displayName').innerText = `${studentData.name}`;
                 document.getElementById('displayRoll').innerText = `Roll Number: ${studentData.rollNumber}`;
-                profile.style.display = 'block'; // Show the profile card
+                profile.style.display = 'block'; 
 
                 data.forEach(result => {
                     const gradeClass = result.grade === 'F' ? 'grade-F' : (result.grade.startsWith('A') ? 'grade-A' : '');
                     tbody.innerHTML += `<tr>
-                                            <td>${result.course.courseCode}</td>
+                                            <td><strong>${result.course.courseCode}</strong></td>
                                             <td>${result.course.courseName}</td>
                                             <td>${result.marksObtained}</td>
                                             <td class="${gradeClass}">${result.grade}</td>
@@ -97,11 +286,11 @@
                 .then(gpaRes => gpaRes.text())
                 .then(gpaText => {
                     const gpaElement = document.getElementById('gpaDisplay');
-                    gpaElement.innerText = `Total GPA: ${gpaText}`;
+                    gpaElement.innerText = `Cumulative GPA: ${gpaText}`;
                     gpaElement.style.display = 'block';
                 });
             })
-            .catch(err => alert("Error fetching results. Check if the server is running."));
+            .catch(err => alert("Connection error. Please verify the university server is running."));
         });
     </script>
 </body>

@@ -2,22 +2,156 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>University Portal</title>
-    <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; text-align: center; padding-top: 100px; }
-        .container { max-width: 500px; margin: auto; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-        h1 { color: #0056b3; }
-        .btn { display: block; width: 100%; padding: 15px; margin: 20px 0; font-size: 18px; color: white; background-color: #0056b3; text-decoration: none; border-radius: 5px; box-sizing: border-box; }
-        .btn-admin { background-color: #28a745; }
-        .btn:hover { opacity: 0.9; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRMS - Student Result Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <div class="container">
-        <h1>Welcome to the Portal</h1>
-        <p>Please select your role to continue:</p>
-        <a href="student.html" class="btn">Student Portal (View Results)</a>
-        <a href="admin.html" class="btn btn-admin">Admin Portal (Manage Marks)</a>
-    </div>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-indigo-700 text-white shadow">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-wide">Student Result Management System</h1>
+            <div class="space-x-4 text-sm font-medium">
+                <a href="index.html" class="underline underline-offset-4">Student Portal</a>
+                <a href="admin.html" class="bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded transition">Admin Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl w-full mx-auto px-4 py-10 flex-grow">
+        <!-- Search Box -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
+            <h2 class="text-lg font-semibold mb-1">Check Examination Result</h2>
+            <p class="text-sm text-slate-500 mb-4">Enter your university roll number to view and print your official report card.</p>
+            <form id="searchForm" class="flex flex-col sm:flex-row gap-3">
+                <input type="text" id="rollInput" placeholder="Enter Roll Number (e.g., IT202601)" required
+                    class="flex-grow px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 uppercase">
+                <button type="submit"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2.5 rounded-lg transition">
+                    Get Result
+                </button>
+            </form>
+            <p id="errorBox" class="hidden mt-3 text-sm text-red-600 bg-red-50 border border-red-200 px-4 py-2 rounded-lg"></p>
+        </div>
+
+        <!-- Report Card Display -->
+        <div id="reportCard" class="hidden bg-white p-8 rounded-xl shadow-md border border-slate-200">
+            <div class="flex justify-between items-start border-b border-slate-200 pb-4 mb-6">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Official Statement of Marks</span>
+                    <h3 id="studentName" class="text-2xl font-bold text-slate-900 mt-1"></h3>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Roll No: <span id="rollNumber" class="font-semibold text-slate-800"></span> |
+                        Dept: <span id="department" class="font-semibold text-slate-800"></span> |
+                        Semester: <span id="semester" class="font-semibold text-slate-800"></span>
+                    </p>
+                </div>
+                <button onclick="window.print()" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-300">
+                    Print
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 border-y border-slate-200 text-slate-600 uppercase text-xs">
+                            <th class="py-3 px-4">Code</th>
+                            <th class="py-3 px-4">Subject Name</th>
+                            <th class="py-3 px-4 text-center">Max Marks</th>
+                            <th class="py-3 px-4 text-center">Pass Marks</th>
+                            <th class="py-3 px-4 text-center">Obtained</th>
+                            <th class="py-3 px-4 text-center">Grade</th>
+                            <th class="py-3 px-4 text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marksTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+
+            <!-- Summary Bar -->
+            <div class="mt-6 bg-slate-50 p-4 rounded-lg border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                <div>
+                    <p class="text-xs text-slate-500 uppercase">Total Marks</p>
+                    <p id="totalMarks" class="text-lg font-bold text-slate-800"></p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 uppercase">Percentage</p>
+                    <p id="percentage" class="text-lg font-bold text-indigo-600"></p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 uppercase">Overall Grade</p>
+                    <p id="overallGrade" class="text-lg font-bold text-slate-800"></p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 uppercase">Result Status</p>
+                    <span id="overallStatus" class="inline-block mt-1 px-3 py-0.5 text-xs font-bold rounded-full"></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const roll = document.getElementById('rollInput').value.trim();
+            const errorBox = document.getElementById('errorBox');
+            const reportCard = document.getElementById('reportCard');
+
+            errorBox.classList.add('hidden');
+            reportCard.classList.add('hidden');
+
+            try {
+                const res = await fetch(`/api/results/report/${encodeURIComponent(roll)}`);
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.message || 'Result not found.');
+                }
+
+                document.getElementById('studentName').textContent = data.studentName;
+                document.getElementById('rollNumber').textContent = data.rollNumber;
+                document.getElementById('department').textContent = data.department;
+                document.getElementById('semester').textContent = data.semester;
+
+                const tbody = document.getElementById('marksTableBody');
+                tbody.innerHTML = '';
+
+                if (data.subjects.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-500">No subject marks uploaded yet.</td></tr>';
+                } else {
+                    data.subjects.forEach(sub => {
+                        const statusColor = sub.status === 'PASS' ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold';
+                        tbody.innerHTML += `
+                            <tr>
+                                <td class="py-3 px-4 font-mono text-xs">${sub.subjectCode}</td>
+                                <td class="py-3 px-4 font-medium">${sub.subjectName}</td>
+                                <td class="py-3 px-4 text-center">${sub.maxMarks}</td>
+                                <td class="py-3 px-4 text-center">${sub.passingMarks}</td>
+                                <td class="py-3 px-4 text-center font-bold">${sub.marksObtained}</td>
+                                <td class="py-3 px-4 text-center">${sub.grade}</td>
+                                <td class="py-3 px-4 text-center ${statusColor}">${sub.status}</td>
+                            </tr>`;
+                    });
+                }
+
+                document.getElementById('totalMarks').textContent = `${data.totalMarksObtained} / ${data.totalMaxMarks}`;
+                document.getElementById('percentage').textContent = `${data.percentage}%`;
+                document.getElementById('overallGrade').textContent = data.overallGrade;
+
+                const statusBadge = document.getElementById('overallStatus');
+                statusBadge.textContent = data.overallStatus;
+                statusBadge.className = 'inline-block mt-1 px-3 py-0.5 text-xs font-bold rounded-full ' +
+                    (data.overallStatus === 'PASS' ? 'bg-emerald-100 text-emerald-700' :
+                     data.overallStatus === 'FAIL' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700');
+
+                reportCard.classList.remove('hidden');
+            } catch (err) {
+                errorBox.textContent = err.message;
+                errorBox.classList.remove('hidden');
+            }
+        });
+    </script>
 </body>
 </html>

@@ -1,31 +1,35 @@
 package com.srms.result_management_system.controller;
-
+import com.srms.result_management_system.dto.ReportCardDTO;
+import com.srms.result_management_system.dto.ResultRequestDTO;
 import com.srms.result_management_system.entity.Result;
 import com.srms.result_management_system.service.ResultService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import java.util.Map;
 @RestController
-@RequestMapping("/api/results") // <-- This is the exact path it couldn't find
+@RequestMapping("/api/results")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class ResultController {
-    
-    @Autowired
-    private ResultService resultService;
-
+    private final ResultService resultService;
     @PostMapping
-    public Result addResult(@RequestBody Result result) {
-        return resultService.saveResult(result);
+    public ResponseEntity<Result> saveOrUpdateResult(@RequestBody ResultRequestDTO request) {
+        return new ResponseEntity<>(resultService.saveOrUpdateResult(request), HttpStatus.CREATED);
     }
-
-    @GetMapping("/student/{studentId}")
-    public List<Result> getStudentResults(@PathVariable Long studentId) {
-        return resultService.getResultsByStudentId(studentId);
+    @GetMapping("/report/{rollNumber}")
+    public ResponseEntity<ReportCardDTO> getReportCardByRollNumber(@PathVariable String rollNumber) {
+        return ResponseEntity.ok(resultService.getReportCardByRollNumber(rollNumber));
     }
-    // GET endpoint to fetch the calculated GPA
-    @GetMapping("/student/{studentId}/gpa")
-    public Double getStudentGPA(@PathVariable Long studentId) {
-        return resultService.calculateStudentGPA(studentId);
+    @GetMapping("/reports")
+    public ResponseEntity<List<ReportCardDTO>> getAllReportCards() {
+        return ResponseEntity.ok(resultService.getAllReportCards());
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Object> deleteResult(@PathVariable Long id) {
+        resultService.deleteResult(id);
+        return ResponseEntity.ok(Map.of("message", "Result record deleted successfully."));
     }
 }

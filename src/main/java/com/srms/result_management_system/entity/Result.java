@@ -1,33 +1,34 @@
 package com.srms.result_management_system.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
 
 @Entity
-@Table(name = "results")
+@Table(
+    name = "results",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"student_id", "subject_id"})
+)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Result {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Links to the Student table
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "student_id", nullable = false)
     private Student student;
 
-    // Links to the Course table
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "course_id", nullable = false)
-    private Course course;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "subject_id", nullable = false)
+    private Subject subject;
 
-    @Column(nullable = false)
-    private Double marksObtained;
-
-    private String grade;
+    @Column(name = "marks_obtained", nullable = false)
+    private Integer marksObtained;
 }

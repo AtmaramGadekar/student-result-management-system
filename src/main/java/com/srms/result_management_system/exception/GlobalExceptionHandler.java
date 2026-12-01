@@ -1,35 +1,30 @@
 package com.srms.result_management_system.exception;
-
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-
-import java.util.HashMap;
-import java.util.Map;
-
-@ControllerAdvice
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+@RestControllerAdvice
 public class GlobalExceptionHandler {
-
-    // This catches duplicate entry errors (like duplicate roll numbers or emails)
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Map<String, String>> handleDuplicateData(DataIntegrityViolationException ex) {
-        Map<String, String> errorResponse = new HashMap<>();
-        errorResponse.put("error", "Data Conflict");
-        errorResponse.put("message", "A record with this unique value (like Roll Number or Email) already exists.");
-        
-        // Returns a 400 Bad Request instead of a 500 Server Error
-        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST); 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Object> handleResourceNotFound(ResourceNotFoundException ex) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
     }
-
-    // This catches any other random errors so they also return clean JSON
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Object> handleIllegalArgument(IllegalArgumentException ex) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, String>> handleGeneralException(Exception ex) {
-        Map<String, String> errorResponse = new HashMap<>();
-        errorResponse.put("error", "Server Error");
-        errorResponse.put("message", ex.getMessage());
-        
-        return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
+    public ResponseEntity<Object> handleGeneralException(Exception ex) {
+        return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred: " + ex.getMessage());
+    }
+    private ResponseEntity<Object> buildErrorResponse(HttpStatus status, String message) {
+        LinkedHashMap<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", status.value());
+        body.put("error", status.getReasonPhrase());
+        body.put("message", message);
+        return new ResponseEntity<>(body, status);
     }
 }

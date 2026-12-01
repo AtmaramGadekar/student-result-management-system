@@ -1,40 +1,45 @@
 package com.srms.result_management_system.controller;
-
 import com.srms.result_management_system.entity.Student;
 import com.srms.result_management_system.service.StudentService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import java.util.Map;
 @RestController
 @RequestMapping("/api/students")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class StudentController {
-
-    @Autowired
-    private StudentService studentService;
-
-    // POST endpoint to add a student
+    private final StudentService studentService;
     @PostMapping
-    public Student addStudent(@RequestBody Student student) {
-        return studentService.addStudent(student);
+    public ResponseEntity<Student> createStudent(@RequestBody Student student) {
+        return new ResponseEntity<>(studentService.createStudent(student), HttpStatus.CREATED);
     }
-
-    // GET endpoint to view all students
     @GetMapping
-    public List<Student> getAllStudents() {
-        return studentService.getAllStudents();
+    public ResponseEntity<List<Student>> getAllStudents() {
+        return ResponseEntity.ok(studentService.getAllStudents());
     }
-    // PUT endpoint to update a student
+    @GetMapping("/{id}")
+    public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
+        return ResponseEntity.ok(studentService.getStudentById(id));
+    }
+    @GetMapping("/roll/{rollNumber}")
+    public ResponseEntity<Student> getStudentByRollNumber(@PathVariable String rollNumber) {
+        return ResponseEntity.ok(studentService.getStudentByRollNumber(rollNumber));
+    }
+    @GetMapping("/filter")
+    public ResponseEntity<List<Student>> getStudentsByDepartmentAndSemester(@RequestParam String department, @RequestParam Integer semester) {
+        return ResponseEntity.ok(studentService.getStudentsByDepartmentAndSemester(department, semester));
+    }
     @PutMapping("/{id}")
-    public Student updateStudent(@PathVariable Long id, @RequestBody Student student) {
-        return studentService.updateStudent(id, student);
+    public ResponseEntity<Student> updateStudent(@PathVariable Long id, @RequestBody Student updatedData) {
+        return ResponseEntity.ok(studentService.updateStudent(id, updatedData));
     }
-
-    // DELETE endpoint to remove a student
     @DeleteMapping("/{id}")
-    public String deleteStudent(@PathVariable Long id) {
+    public ResponseEntity<Object> deleteStudent(@PathVariable Long id) {
         studentService.deleteStudent(id);
-        return "Student with ID " + id + " has been successfully deleted.";
+        return ResponseEntity.ok(Map.of("message", "Student deleted successfully."));
     }
 }
